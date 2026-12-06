@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Olive and Oak Costing</title>
+<meta name="description" content="Costing and pricing tool for Olive and Oak">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --olive:#4a5a3a; --olive-d:#364329; --cream:#f5f1e6; --paper:#fbf9f3; --ink:#222a1c; --muted:#6b7160;
+  --line:#ddd7c4; --yellow:#fff8d6; --red:#f8d7d3; --red-ink:#9a2b20; --ok:#e1ebd6; --ok-ink:#38512a; --amber:#fce8c3;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;color:var(--olive-d);margin:0}
+h1{font-size:26px} h2{font-size:19px} h3{font-size:15px}
+p{margin:.4em 0}
+.muted{color:var(--muted)} .small{font-size:12px}
+/* header */
+.top{background:var(--olive);color:#fff;position:sticky;top:0;z-index:20}
+.top-in{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:8px}
+.brand b{font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:600;display:block;line-height:1.1}
+.brand small{opacity:.8;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.leaf{width:22px;height:22px;border-radius:2px 14px 2px 14px;background:#cdd9b5;display:inline-block}
+nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+nav button{background:none;border:0;color:#e8eedb;padding:7px 12px;border-radius:8px;font:inherit;cursor:pointer}
+nav button:hover{background:rgba(255,255,255,.12)}
+nav button.on{background:#fff;color:var(--olive-d);font-weight:600}
+.pill{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer}
+.pill.warn{background:#fce8c3;color:#7a4b00;border-color:#fce8c3}
+.pill.bad{background:var(--red);color:var(--red-ink);border-color:var(--red)}
+/* layout */
+main{max-width:1280px;margin:0 auto;padding:20px 16px 80px;outline:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;gap:12px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.tile{background:var(--cream);border-radius:var(--radius);padding:12px 14px}
+.tile small{display:block;color:var(--muted);font-size:12px}
+.tile b{font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:600;color:var(--olive-d)}
+/* controls */
+.in,select.in,textarea.in{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 8px;min-width:0;width:100%}
+.in:focus,select:focus,textarea:focus,.btn:focus-visible,nav button:focus-visible,.pill:focus-visible{outline:2px solid var(--olive);outline-offset:1px}
+.in.num{text-align:right}
+.in.hl{background:var(--yellow)}
+.in.big{font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:600;margin-bottom:8px}
+.btn{font:inherit;background:var(--olive);color:#fff;border:1px solid var(--olive);border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:500}
+.btn:hover{background:var(--olive-d)}
+.btn.ghost{background:#fff;color:var(--olive-d);border-color:var(--line)}
+.btn.ghost:hover{background:var(--cream)}
+.btn.danger{background:#fff;color:var(--red-ink);border-color:#e3b6b0}
+.btn.danger:hover{background:var(--red)}
+.btn.sm{padding:4px 9px;font-size:12px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pills button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 13px;cursor:pointer}
+.pills button.on{background:var(--olive);color:#fff;border-color:var(--olive)}
+label.f{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+/* tables */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+table.tbl{border-collapse:collapse;width:100%;min-width:760px}
+.tbl th{background:var(--olive);color:#fff;font-weight:600;font-size:12px;padding:9px 8px;text-align:left;white-space:nowrap}
+.tbl th.num,.tbl td.num{text-align:right}
+.tbl td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:middle}
+.tbl td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl tbody tr:hover{background:#fcfaf3}
+.tbl tfoot td{background:var(--cream);font-weight:600}
+.tbl td.act{white-space:nowrap;text-align:right}
+.badge{display:inline-block;white-space:nowrap;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:500}
+.badge.ok{background:var(--ok);color:var(--ok-ink)}
+.badge.below{background:var(--red);color:var(--red-ink)}
+.badge.none{background:var(--cream);color:var(--muted)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.bar{position:relative;height:10px;background:var(--cream);border-radius:99px;min-width:120px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--olive);border-radius:99px}
+.bar i.low{background:#c46a5e}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.6}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;display:none}
+.modal.open{display:block}
+.scrim{position:absolute;inset:0;background:rgba(34,42,28,.45)}
+.sheet{position:absolute;top:4vh;left:50%;transform:translateX(-50%);width:min(940px,94vw);max-height:92vh;overflow:auto;background:var(--paper);border-radius:14px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.sheet-h{display:flex;justify-content:space-between;gap:12px;padding:16px 18px 6px;position:sticky;top:0;background:var(--paper);z-index:2}
+.sheet-h>div{flex:1;max-width:520px}
+.sheet-h>.btn{align-self:flex-start}
+.sheet-b{padding:6px 18px 8px}
+.sheet-f{padding:10px 18px 16px;display:flex;gap:8px;flex-wrap:wrap}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.dlg{position:absolute;top:22vh;left:50%;transform:translateX(-50%);width:min(460px,92vw);background:#fff;border-radius:14px;padding:20px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.dlg .row{justify-content:flex-end;margin-top:16px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:80;max-width:92vw}
+#toast.show{opacity:1}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.steps{padding-left:20px;margin:.4em 0} .steps li{margin:.25em 0}
+code{background:var(--cream);padding:1px 5px;border-radius:4px;font-size:12.5px}
+.notice{background:var(--yellow);border:1px solid #efe4a8;border-radius:8px;padding:9px 12px;font-size:13px}
+.err{color:var(--red-ink);font-size:13px;margin-top:8px;white-space:pre-wrap}
+@media (max-width:640px){
+  .top-in{gap:8px}.pill{margin-left:auto}
+  nav{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;padding-bottom:2px}
+  nav button{white-space:nowrap;padding:7px 10px}
+  h1{font-size:22px} .sheet{top:0;width:100vw;max-height:100vh;border-radius:0}
+  .brand small{display:none}
+}
+@media print{.top,.btn,#pill{display:none}}
+
+
+#login{position:fixed;inset:0;z-index:100;background:var(--cream);display:none;align-items:center;justify-content:center;padding:16px}
+.lcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;width:min(380px,100%);display:grid;gap:8px;box-shadow:0 20px 60px rgba(0,0,0,.12)}
+.pos{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.pitem{text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px;cursor:pointer;font:inherit;color:var(--ink)}
+.pitem:hover{border-color:var(--olive);background:var(--cream)}
+.pitem b{display:block;margin-bottom:4px}
+.pitem span{color:var(--olive-d);font-family:Fraunces,Georgia,serif;font-weight:600}
+.cart{position:sticky;top:70px}
+.cl{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--line)}
+.cl .nm{flex:1;min-width:0}
+.qty{width:26px;height:26px;border-radius:99px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit}
+.tot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0}
+.tot.big{font-size:20px;font-family:Fraunces,Georgia,serif;font-weight:600;color:var(--olive-d)}
+@media (max-width:860px){.pos{grid-template-columns:1fr}.cart{position:static}}
+#rcpt{position:fixed;inset:0;z-index:90;background:rgba(34,42,28,.45);display:flex;align-items:center;justify-content:center}
+#rcpt .paper{background:#fff;width:min(340px,94vw);max-height:92vh;overflow:auto;padding:18px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;border-radius:8px}
+#rcpt .ln{display:flex;justify-content:space-between;gap:8px}
+@media print{body>*:not(#rcpt){display:none!important}#rcpt{position:static;background:none;display:block}#rcpt .paper{width:100%;max-height:none;overflow:visible}#rcpt .noprint{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="leaf" aria-hidden="true"></span><div><b>Olive and Oak</b><small>Costing and pricing</small></div></div>
+    <nav id="nav" aria-label="Sections">
+      <button data-view="dashboard">Dashboard</button>
+      <button data-view="menu">Menu</button>
+      <button data-view="ingredients">Ingredients</button>
+      <button data-view="pos">POS</button>
+      <button data-view="sales">Sales</button>
+      <button data-view="settings">Settings</button>
+      <button data-view="data">Data</button>
+    </nav>
+    <button id="who" class="pill" title="Account"></button>
+    <button id="pill" class="pill" title="Save status"></button>
+  </div>
+</header>
+<main id="view" tabindex="-1"></main>
+<div id="modal" class="modal"></div>
+<div id="dialog" class="modal"></div>
+<div id="login" role="dialog" aria-modal="true" aria-label="Log in"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Olive and Oak costing and pricing. No build step, no dependencies.
+   Data lives in this browser, and optionally in a PRIVATE GitHub repo (see SETUP.md). */
+(() => {
+'use strict';
+
+/* ---------- helpers ---------- */
+const LS_DATA = 'oo_costing_data_v1', LS_GH = 'oo_costing_github_v1', LS_META = 'oo_costing_meta_v1';
+const peso = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
+const fin = v => v !== null && v !== undefined && Number.isFinite(v);
+const money = v => fin(v) ? peso.format(v) : '–';
+const pct = v => fin(v) ? (v * 100).toFixed(1) + '%' : '–';
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const n = (x, def = 0) => { const v = Number(x); return Number.isFinite(v) ? v : def; };
+const parseNum = s => { const v = parseFloat(String(s).replace(/[^0-9.\-]/g, '')); return Number.isFinite(v) ? v : 0; };
+const nv = v => (v === 0 || v === null || v === undefined) ? '' : v;      // blank instead of 0 in inputs
+const r4 = x => Math.round(x * 1e4) / 1e4;
+const ceilTo = (x, step) => { step = step > 0 ? step : 1; return Math.ceil(x / step - 1e-9) * step; };
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const view = $('#view');
+
+/* ---------- data model ---------- */
+const DEFAULT_CATEGORIES = ['Coffee', 'Sandwiches', 'Pasta', 'Salad', 'Mains', 'All Day Breakfast'];
+
+function defaultData() {
+  return {
+    version: 1,
+    settings: {
+      targetMargin: 2 / 3, stretchMargin: 0.75, round: 5, includeOverhead: true, itemsPerMonth: 500,
+      overhead: ['Electricity', 'Water', 'Labor (salaries and wages)', 'Rent',
+        'Transportation and fuel (general errands)', 'Other (internet, maintenance, fees, cleaning supplies)']
+        .map(name => ({ id: uid(), name, amount: 0 }))
+    },
+    categories: [...DEFAULT_CATEGORIES],
+    ingredients: [],
+    dishes: [], sales: []
+  };
+}
+
+function sanitize(d) {
+  const b = defaultData(); d = (d && typeof d === 'object') ? d : {};
+  const s = Object.assign({}, b.settings, d.settings || {});
+  s.targetMargin = n(s.targetMargin, b.settings.targetMargin);
+  s.stretchMargin = n(s.stretchMargin, b.settings.stretchMargin);
+  s.round = n(s.round, 5) || 5;
+  s.itemsPerMonth = n(s.itemsPerMonth, 0);
+  s.includeOverhead = s.includeOverhead !== false;
+  s.overhead = (Array.isArray(s.overhead) ? s.overhead : b.settings.overhead)
+    .map(o => ({ id: o.id || uid(), name: String(o.name || ''), amount: n(o.amount) }));
+  const categories = (Array.isArray(d.categories) && d.categories.length ? d.categories : b.categories).map(String);
+  const ingredients = (Array.isArray(d.ingredients) ? d.ingredients : []).map(i => ({
+    id: i.id || uid(), name: String(i.name || ''), group: String(i.group || ''), purchaseUnit: String(i.purchaseUnit || ''),
+    packPrice: n(i.packPrice), packSize: n(i.packSize), baseUnit: String(i.baseUnit || ''),
+    yieldPct: (i.yieldPct === undefined || i.yieldPct === '' || i.yieldPct === null) ? 1 : n(i.yieldPct, 1),
+    deliveryFee: n(i.deliveryFee), packsPerPurchase: n(i.packsPerPurchase, 1)
+  }));
+  const dishes = (Array.isArray(d.dishes) ? d.dishes : []).map(x => ({
+    id: x.id || uid(), category: String(x.category || categories[0]), name: String(x.name || ''),
+    price: (x.price === null || x.price === undefined || x.price === '') ? null : n(x.price),
+    lines: (Array.isArray(x.lines) ? x.lines : []).map(l => ({ ingId: l.ingId || '', qty: n(l.qty) }))
+  }));
+  dishes.forEach(x => { if (!categories.includes(x.category)) categories.push(x.category); });
+  return { version: 1, settings: s, categories, ingredients, dishes, sales: (Array.isArray(d.sales) ? d.sales : []).filter(x => x && typeof x === 'object') };
+}
+
+function loadLocal() {
+  try { const raw = localStorage.getItem(LS_DATA); if (raw) return sanitize(JSON.parse(raw)); } catch (e) { /* fall through */ }
+  return defaultData();
+}
+
+let data = loadLocal();
+const ui = { view: 'dashboard', category: null, search: '', group: '', dishId: null, showPaste: false };
+const lineGroup = new WeakMap();   // remembers the group filter chosen on a recipe line
+
+/* ---------- calculations (same rules as the Excel workbook) ---------- */
+const ingMap = () => new Map(data.ingredients.map(i => [i.id, i]));
+const transport = i => (i.deliveryFee > 0 && i.packsPerPurchase > 0) ? i.deliveryFee / i.packsPerPurchase : 0;
+const cpu = i => (i.packSize > 0 && i.yieldPct > 0) ? (i.packPrice + transport(i)) / (i.packSize * i.yieldPct) : null;
+const overheadTotal = () => data.settings.overhead.reduce((a, o) => a + n(o.amount), 0);
+const overheadPerItem = () => data.settings.itemsPerMonth > 0 ? overheadTotal() / data.settings.itemsPerMonth : 0;
+const overheadApplied = () => data.settings.includeOverhead ? overheadPerItem() : 0;
+
+function calcDish(d, map, oh) {
+  const s = data.settings; let recipe = 0, missing = 0;
+  for (const l of d.lines) {
+    const i = map.get(l.ingId);
+    if (!i) { if (l.ingId || l.qty) missing++; continue; }
+    const c = cpu(i); if (c === null) { missing++; continue; }
+    recipe += l.qty * c;
+  }
+  const total = recipe + oh;
+  const sug = (total > 0 && s.targetMargin < 1) ? ceilTo(total / (1 - s.targetMargin), s.round) : null;
+  const str = (total > 0 && s.stretchMargin < 1) ? ceilTo(total / (1 - s.stretchMargin), s.round) : null;
+  let profit = null, margin = null, status = '';
+  if (d.price > 0) { profit = d.price - total; margin = profit / d.price; status = r4(margin) < r4(s.targetMargin) ? 'below' : 'ok'; }
+  return { recipe, oh, total, sug, str, price: d.price, profit, margin, status, missing };
+}
+const badge = st => st === 'ok' ? '<span class="badge ok">OK</span>' : st === 'below' ? '<span class="badge below">Below target</span>' : '<span class="badge none">No price</span>';
+
+/* ---------- persistence + optional GitHub sync ---------- */
+const gh = { cfg: null, sha: null, timer: null, busy: false, queued: false, state: 'local', msg: '' };
+const getMeta = () => { try { return JSON.parse(localStorage.getItem(LS_META) || '{}'); } catch (e) { return {}; } };
+const setMeta = patch => { try { localStorage.setItem(LS_META, JSON.stringify(Object.assign(getMeta(), patch))); } catch (e) { /* ignore */ } };
+function loadCfg() { try { gh.cfg = JSON.parse(localStorage.getItem(LS_GH) || 'null'); } catch (e) { gh.cfg = null; } }
+
+function setState(st, msg = '') { gh.state = st; gh.msg = msg; updatePill(); if (ui.view === 'data') updateSyncBox(); }
+function updatePill() {
+  const p = $('#pill'); p.className = 'pill';
+  const map = {
+    local: ['Saved in this browser', ''], pending: ['Unsynced changes…', 'warn'], syncing: ['Saving to GitHub…', 'warn'],
+    synced: ['Saved to GitHub', ''], error: ['Sync problem. Click to retry', 'bad'], conflict: ['Conflict. Click to resolve', 'bad']
+  };
+  const [t, c] = map[gh.state] || map.local; p.textContent = t; if (c) p.classList.add(c);
+}
+
+function persist() {
+  try { localStorage.setItem(LS_DATA, JSON.stringify(data)); }
+  catch (e) { toast('Could not save in this browser (storage full or blocked). Use Export on the Data tab.'); }
+  if (gh.cfg) { setMeta({ dirty: true }); setState('pending'); scheduleSync(); } else setState('local');
+}
+function scheduleSync(ms = 1500) { clearTimeout(gh.timer); gh.timer = setTimeout(pushNow, ms); }
+
+const toB64 = str => { const bytes = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
+const fromB64 = b64 => { const bin = atob(b64.replace(/\s/g, '')); const bytes = Uint8Array.from(bin, c => c.charCodeAt(0)); return new TextDecoder().decode(bytes); };
+
+function ghUrl(sub = '') {
+  const c = gh.cfg;
+  return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}${sub}`;
+}
+function ghFetch(url, opts = {}) {
+  return fetch(url, {
+    method: opts.method || 'GET', cache: 'no-store',
+    headers: Object.assign({ Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + gh.cfg.token, 'X-GitHub-Api-Version': '2022-11-28' }, opts.body ? { 'Content-Type': 'application/json' } : {}),
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+}
+const filePath = () => gh.cfg.path.split('/').map(encodeURIComponent).join('/');
+function httpError(res) {
+  const m = {
+    401: 'GitHub rejected the token (wrong, expired or revoked). Create a new one.',
+    403: 'Access denied. The token needs "Contents: Read and write" on the data repo, or GitHub is rate limiting you.',
+    404: 'Repository or file not found, or the token cannot see that repository.'
+  };
+  return new Error(m[res.status] || `GitHub returned an error (${res.status}).`);
+}
+function netError(e) { return /failed to fetch|network|load failed/i.test(String(e.message)) ? new Error('Could not reach GitHub. Check your internet connection.') : e; }
+
+async function pull() {
+  const res = await ghFetch(ghUrl('/contents/' + filePath() + '?ref=' + encodeURIComponent(gh.cfg.branch)));
+  if (res.status === 404) {
+    const rr = await ghFetch(ghUrl());
+    if (!rr.ok) throw new Error('Repository not found, or the token cannot see it. Check the owner, repo name and token access.');
+    return { missing: true };
+  }
+  if (!res.ok) throw httpError(res);
+  const j = await res.json();
+  if (!j.content) throw new Error('The data file is empty or too large to read.');
+  return { sha: j.sha, data: JSON.parse(fromB64(j.content)) };
+}
+
+function adopt(r) {
+  data = sanitize(r.data); gh.sha = r.sha;
+  try { localStorage.setItem(LS_DATA, JSON.stringify(data)); } catch (e) { /* ignore */ }
+  setMeta({ sha: r.sha, dirty: false }); setState('synced'); render();
+}
+
+async function pushNow() {
+  if (!gh.cfg) return;
+  if (gh.busy) { gh.queued = true; return; }
+  gh.busy = true; setState('syncing');
+  try {
+    const body = { message: 'Update costing data', content: toB64(JSON.stringify(data, null, 2)), branch: gh.cfg.branch };
+    if (gh.sha) body.sha = gh.sha;
+    const res = await ghFetch(ghUrl('/contents/' + filePath()), { method: 'PUT', body });
+    if (res.ok) { const j = await res.json(); gh.sha = j.content.sha; setMeta({ sha: gh.sha, dirty: false }); setState('synced'); }
+    else if (res.status === 409 || res.status === 422) { setState('conflict'); gh.busy = false; resolveConflict(); return; }
+    else throw httpError(res);
+  } catch (e) { const er = netError(e); setState('error', er.message); }
+  gh.busy = false;
+  if (gh.queued) { gh.queued = false; scheduleSync(0); }
+}
+
+async function resolveConflict() {
+  const c = await ask('GitHub has newer data', 'The data file was changed somewhere else (another device?) since this page last loaded it.',
+    [['remote', 'Load the GitHub version'], ['local', 'Overwrite GitHub with mine']]);
+  if (!c) return;
+  try {
+    const r = await pull();
+    if (r.missing) { gh.sha = null; return pushNow(); }
+    if (c === 'remote') adopt(r); else { gh.sha = r.sha; pushNow(); }
+  } catch (e) { setState('error', netError(e).message); }
+}
+
+async function initialSync() {
+  setState('syncing');
+  try {
+    const r = await pull(); const meta = getMeta();
+    if (r.missing) { gh.sha = null; await pushNow(); return; }
+    if (meta.dirty && meta.sha === r.sha) { gh.sha = r.sha; await pushNow(); return; }
+    if (meta.dirty && meta.sha !== r.sha) {
+      const c = await ask('Two versions found', 'This browser has changes that were never saved to GitHub, and the GitHub copy is different.',
+        [['remote', 'Use the GitHub version'], ['local', 'Keep this browser’s version']]);
+      if (c === 'local') { gh.sha = r.sha; await pushNow(); return; }
+      if (!c) { gh.sha = r.sha; setState('conflict'); return; }
+    }
+    adopt(r);
+  } catch (e) { setState('error', netError(e).message); }
+}
+
+async function connect(cfg) {
+  gh.cfg = cfg; gh.sha = null;
+  try {
+    const r = await pull();
+    if (r.missing) {
+      localStorage.setItem(LS_GH, JSON.stringify(cfg)); await pushNow();
+      if (gh.state === 'error' || gh.state === 'conflict') { const m = gh.msg || 'Could not create the data file.'; disconnect(); return { ok: false, msg: m }; }
+      toast('Connected. data.json was created in your data repo.'); return { ok: true };
+    }
+    const c = await ask('Data found in GitHub', 'There is already a data file in that repo. Which version should be kept?',
+      [['remote', 'Use the GitHub data'], ['local', 'Replace it with this browser’s data']]);
+    if (!c) { gh.cfg = null; return { ok: false, msg: 'Cancelled.' }; }
+    localStorage.setItem(LS_GH, JSON.stringify(cfg));
+    if (c === 'remote') adopt(r); else { gh.sha = r.sha; await pushNow(); }
+    toast('Connected to GitHub.'); return { ok: true };
+  } catch (e) { gh.cfg = null; return { ok: false, msg: netError(e).message }; }
+}
+
+function disconnect() {
+  gh.cfg = null; gh.sha = null; clearTimeout(gh.timer);
+  try { localStorage.removeItem(LS_GH); localStorage.removeItem(LS_META); } catch (e) { /* ignore */ }
+  setState('local');
+}
+
+window.addEventListener('beforeunload', e => {
+  if (gh.cfg && (gh.timer && ['pending', 'syncing', 'error'].includes(gh.state))) { e.preventDefault(); e.returnValue = ''; }
+});
+
+/* ---------- small UI helpers ---------- */
+let toastTimer;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3200); }
+
+function ask(title, text, buttons) {
+  return new Promise(resolve => {
+    const d = $('#dialog');
+    d.innerHTML = `<div class="scrim" data-x="null"></div><div class="dlg" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><p class="muted">${esc(text)}</p>
+      <div class="row">${buttons.map(([v, l], i) => `<button class="btn ${i === 0 && buttons.length > 1 ? 'ghost' : ''}" data-x="${esc(v)}">${esc(l)}</button>`).join('')}</div></div>`;
+    d.classList.add('open');
+    const done = v => { d.classList.remove('open'); d.innerHTML = ''; d.onclick = null; resolve(v); };
+    d.onclick = e => { const b = e.target.closest('[data-x]'); if (b) done(b.dataset.x === 'null' ? null : b.dataset.x); };
+    const first = $('.btn', d); if (first) first.focus();
+  });
+}
+
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- navigation ---------- */
+function render() {
+  if (me && !can(ui.view)) ui.view = 'pos';
+  $$('#nav button').forEach(b => { b.hidden = !!me && !can(b.dataset.view); b.classList.toggle('on', b.dataset.view === ui.view); });
+  if (!ui.category || !data.categories.includes(ui.category)) ui.category = data.categories[0];
+  ({ dashboard: viewDashboard, pos: viewPOS, sales: viewSales, menu: viewMenu, ingredients: viewIngredients, settings: viewSettings, data: viewData }[ui.view] || viewDashboard)();
+}
+$('#nav').addEventListener('click', e => { const b = e.target.closest('button[data-view]'); if (!b) return; ui.view = b.dataset.view; render(); window.scrollTo(0, 0); });
+$('#pill').addEventListener('click', () => {
+  if (gh.state === 'error') pushNow(); else if (gh.state === 'conflict') resolveConflict(); else { ui.view = 'data'; render(); }
+});
+
+/* ---------- Dashboard ---------- */
+function viewDashboard() {
+  const map = ingMap(), oh = overheadApplied(), s = data.settings;
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const all = data.dishes.map(d => ({ d, c: calcDish(d, map, oh) }));
+  const per = data.categories.map(cat => {
+    const rows = all.filter(r => r.d.category === cat), priced = rows.filter(r => r.c.margin !== null);
+    return { cat, count: rows.length, avgCost: avg(rows.map(r => r.c.total).filter(x => x > 0)), avgPrice: avg(priced.map(r => r.c.price)),
+      avgMargin: avg(priced.map(r => r.c.margin)), below: rows.filter(r => r.c.status === 'below').length };
+  });
+  const pricedAll = all.filter(r => r.c.margin !== null), belowRows = all.filter(r => r.c.status === 'below').sort((a, b) => a.c.margin - b.c.margin);
+  view.innerHTML = `
+  <div class="head"><div><h1>Dashboard</h1><p class="muted">Overview of the whole menu. Nothing to type here.</p></div></div>
+  <div class="grid tiles" style="margin-bottom:16px">
+    <div class="tile"><small>Menu items</small><b>${all.length}</b></div>
+    <div class="tile"><small>Average margin</small><b>${pct(avg(pricedAll.map(r => r.c.margin)))}</b></div>
+    <div class="tile"><small>Target margin</small><b>${pct(s.targetMargin)}</b></div>
+    <div class="tile"><small>Items below target</small><b>${belowRows.length}</b></div>
+    <div class="tile"><small>Overhead added per item</small><b>${money(oh)}</b></div>
+  </div>
+  <div class="card"><h2 style="margin-bottom:10px">By category</h2>
+    <div class="tablewrap"><table class="tbl"><thead><tr><th>Category</th><th class="num">Items</th><th class="num">Avg total cost</th><th class="num">Avg selling price</th><th>Avg margin vs target</th><th class="num">Avg margin</th><th class="num">Below target</th></tr></thead><tbody>
+    ${per.map(p => `<tr><td><a href="#" data-cat="${esc(p.cat)}" style="color:var(--olive-d);font-weight:600">${esc(p.cat)}</a></td><td class="num">${p.count}</td><td class="num">${money(p.avgCost)}</td><td class="num">${money(p.avgPrice)}</td>
+      <td><div class="bar"><i class="${fin(p.avgMargin) && r4(p.avgMargin) < r4(s.targetMargin) ? 'low' : ''}" style="width:${fin(p.avgMargin) ? Math.max(0, Math.min(100, p.avgMargin * 100)) : 0}%"></i><u style="left:${Math.min(100, s.targetMargin * 100)}%"></u></div></td>
+      <td class="num">${pct(p.avgMargin)}</td><td class="num">${p.below}</td></tr>`).join('')}
+    </tbody></table></div><p class="muted small" style="margin-top:8px">The dark tick on each bar is your target margin.</p></div>
+  <div class="card"><h2 style="margin-bottom:10px">Items below target</h2>
+    ${belowRows.length ? `<div class="tablewrap"><table class="tbl"><thead><tr><th>Dish</th><th>Category</th><th class="num">Total cost</th><th class="num">Selling price</th><th class="num">Margin</th><th class="num">Suggested price</th></tr></thead><tbody>
+    ${belowRows.map(r => `<tr><td>${esc(r.d.name || '(unnamed)')}</td><td>${esc(r.d.category)}</td><td class="num">${money(r.c.total)}</td><td class="num">${money(r.c.price)}</td><td class="num">${pct(r.c.margin)}</td><td class="num"><b>${money(r.c.sug)}</b></td></tr>`).join('')}
+    </tbody></table></div>` : `<div class="empty">${all.length ? 'Nothing below target right now.' : 'No dishes yet. Add your ingredients, then your dishes on the Menu tab.'}</div>`}
+  </div>`;
+}
+view.addEventListener('click', e => { const a = e.target.closest('a[data-cat]'); if (a) { e.preventDefault(); ui.category = a.dataset.cat; ui.view = 'menu'; render(); } });
+
+/* ---------- Menu ---------- */
+function viewMenu() {
+  view.innerHTML = `
+  <div class="head"><div><h1>Menu</h1><p class="muted">Pick a category, add dishes, set your selling price, then open a dish to build its recipe.</p></div>
+    <div class="row"><button class="btn ghost" data-act="csv">Export prices (CSV)</button><button class="btn" data-act="adddish">+ Add dish</button></div></div>
+  <div class="pills" id="catpills" style="margin-bottom:14px">${data.categories.map(c => `<button data-cat="${esc(c)}" class="${c === ui.category ? 'on' : ''}">${esc(c)} <span style="opacity:.7">${data.dishes.filter(d => d.category === c).length}</span></button>`).join('')}</div>
+  <div class="tablewrap"><table class="tbl" id="menutbl" style="min-width:980px"><thead><tr>
+    <th style="min-width:280px">Dish</th><th class="num">Recipe cost</th><th class="num">Overhead</th><th class="num">Total cost</th><th class="num">Suggested</th><th class="num">Stretch</th>
+    <th class="num" style="min-width:120px">Your price</th><th class="num">Profit</th><th class="num">Margin</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>`;
+  fillMenu();
+}
+function fillMenu() {
+  const rows = data.dishes.filter(d => d.category === ui.category);
+  $('#menutbl tbody').innerHTML = rows.length ? rows.map(d => `<tr data-id="${d.id}">
+    <td><div class="row" style="flex-wrap:nowrap;gap:6px"><input class="in" data-f="name" value="${esc(d.name)}" placeholder="Dish name" aria-label="Dish name"><button class="btn sm" data-act="recipe">Recipe</button></div></td>
+    <td class="num" data-c="recipe"></td><td class="num" data-c="oh"></td><td class="num" data-c="total"></td><td class="num" data-c="sug"></td><td class="num" data-c="str"></td>
+    <td><input class="in num hl" type="number" min="0" step="any" data-f="price" value="${nv(d.price)}" placeholder="₱" aria-label="Your selling price"></td>
+    <td class="num" data-c="profit"></td><td class="num" data-c="margin"></td><td data-c="status"></td>
+    <td class="act"><button class="btn ghost sm" data-act="dup">Copy</button> <button class="btn danger sm" data-act="del" aria-label="Delete dish">✕</button></td></tr>`).join('')
+    : `<tr><td colspan="11" class="empty">No dishes in ${esc(ui.category)} yet. Click “Add dish”.</td></tr>`;
+  updateMenu();
+}
+function updateMenu() {
+  const map = ingMap(), oh = overheadApplied();
+  $$('#menutbl tbody tr[data-id]').forEach(tr => {
+    const d = data.dishes.find(x => x.id === tr.dataset.id); if (!d) return; const c = calcDish(d, map, oh);
+    const set = (k, v, html) => { const el = $(`[data-c="${k}"]`, tr); if (html) el.innerHTML = v; else el.textContent = v; };
+    set('recipe', money(c.recipe)); set('oh', money(c.oh)); set('total', money(c.total)); set('sug', money(c.sug)); set('str', money(c.str));
+    set('profit', money(c.profit)); set('margin', pct(c.margin)); set('status', badge(c.status), true);
+    if (c.missing) $('[data-c="recipe"]', tr).title = c.missing + ' recipe line(s) have a missing ingredient or price size';
+  });
+}
+view.addEventListener('input', e => {
+  const tr = e.target.closest('#menutbl tr[data-id]'); if (!tr) return;
+  const d = data.dishes.find(x => x.id === tr.dataset.id); if (!d) return; const f = e.target.dataset.f;
+  if (f === 'name') d.name = e.target.value;
+  if (f === 'price') d.price = e.target.value === '' ? null : n(e.target.value);
+  persist(); updateMenu();
+});
+view.addEventListener('click', async e => {
+  const pill = e.target.closest('#catpills button'); if (pill) { ui.category = pill.dataset.cat; viewMenu(); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act, tr = b.closest('tr[data-id]');
+  if (act === 'adddish') { const d = { id: uid(), category: ui.category, name: '', price: null, lines: [] }; data.dishes.push(d); persist(); fillMenu(); const inp = $(`tr[data-id="${d.id}"] input`); if (inp) inp.focus(); }
+  if (act === 'csv') exportCsv();
+  if (!tr || ui.view !== 'menu') return; const d = data.dishes.find(x => x.id === tr.dataset.id); if (!d) return;
+  if (act === 'recipe') openRecipe(d.id);
+  if (act === 'dup') { data.dishes.push({ ...d, id: uid(), name: d.name + ' (copy)', lines: d.lines.map(l => ({ ...l })) }); persist(); viewMenu(); toast('Dish copied.'); }
+  if (act === 'del') { const c = await ask('Delete this dish?', `“${d.name || 'Unnamed dish'}” and its recipe will be removed.`, [['no', 'Cancel'], ['yes', 'Delete']]); if (c === 'yes') { data.dishes = data.dishes.filter(x => x.id !== d.id); persist(); viewMenu(); } }
+});
+function exportCsv() {
+  const map = ingMap(), oh = overheadApplied(), q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = [['Category', 'Dish', 'Recipe cost', 'Overhead', 'Total cost', 'Suggested price', 'Stretch price', 'Your price', 'Profit', 'Margin %', 'Status']];
+  data.categories.forEach(cat => data.dishes.filter(d => d.category === cat).forEach(d => {
+    const c = calcDish(d, map, oh); const f = v => fin(v) ? Math.round(v * 100) / 100 : '';
+    rows.push([cat, d.name, f(c.recipe), f(c.oh), f(c.total), f(c.sug), f(c.str), f(c.price), f(c.profit), fin(c.margin) ? Math.round(c.margin * 1000) / 10 : '', c.status === 'below' ? 'Below target' : c.status === 'ok' ? 'OK' : '']);
+  }));
+  download('olive-and-oak-prices.csv', rows.map(r => r.map(q).join(',')).join('\n'), 'text/csv'); toast('Prices exported.');
+}
+
+/* ---------- Recipe editor (modal) ---------- */
+const modal = $('#modal');
+const dishById = id => data.dishes.find(d => d.id === id);
+function openRecipe(id) {
+  ui.dishId = id; const d = dishById(id); if (!d) return;
+  modal.innerHTML = `<div class="scrim" data-act="close"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Recipe editor">
+    <div class="sheet-h"><div><input class="in big" data-f="name" value="${esc(d.name)}" placeholder="Dish name" aria-label="Dish name">
+      <select class="in" data-f="category" aria-label="Category">${data.categories.map(c => `<option ${c === d.category ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      <button class="btn ghost" data-act="close">Done</button></div>
+    <div class="sheet-b">
+      <h3 style="margin:10px 0 8px">Recipe</h3>
+      <p class="muted small" style="margin-bottom:8px">Quantity is per serving, in the ingredient's base unit (g, ml, pc). Filter by group to shorten the list.</p>
+      <div class="tablewrap"><table class="tbl" id="lines" style="min-width:680px"><thead><tr><th style="width:150px">Group</th><th>Ingredient</th><th class="num" style="width:100px">Quantity</th><th>Unit</th><th class="num">Cost per unit</th><th class="num">Line cost</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div style="margin-top:10px"><button class="btn" data-act="addline">+ Add ingredient</button></div>
+      <h3 style="margin:18px 0 8px">Cost breakdown</h3>
+      <div class="summary" id="sum">
+        <div class="tile"><small>Recipe cost</small><b data-c="recipe"></b></div><div class="tile"><small>Overhead per item</small><b data-c="oh"></b></div>
+        <div class="tile"><small>Total cost per item</small><b data-c="total"></b></div><div class="tile"><small>Suggested price</small><b data-c="sug"></b></div>
+        <div class="tile"><small>Stretch price</small><b data-c="str"></b></div>
+        <div class="tile"><small>Your selling price</small><input class="in num hl" type="number" min="0" step="any" data-f="price" value="${nv(d.price)}" placeholder="₱" style="margin-top:4px" aria-label="Your selling price"></div>
+        <div class="tile"><small>Profit</small><b data-c="profit"></b></div><div class="tile"><small>Margin</small><b data-c="margin"></b></div>
+        <div class="tile"><small>Status</small><span data-c="status"></span></div>
+      </div>
+    </div>
+    <div class="sheet-f"><button class="btn ghost" data-act="dup">Copy dish</button><button class="btn danger" data-act="del">Delete dish</button></div>
+  </div>`;
+  modal.classList.add('open'); fillLines(); const nm = $('[data-f="name"]', modal); if (!d.name) nm.focus();
+}
+function closeRecipe() { modal.classList.remove('open'); modal.innerHTML = ''; ui.dishId = null; if (ui.view === 'menu') fillMenu(); else render(); }
+
+function groupsList() { return [...new Set(data.ingredients.map(i => i.group).filter(Boolean))].sort((a, b) => a.localeCompare(b)); }
+function ingOptions(group, selId) {
+  let list = data.ingredients.filter(i => i.name && (!group || i.group === group));
+  const sel = data.ingredients.find(i => i.id === selId); if (sel && !list.includes(sel)) list = [sel, ...list];
+  list.sort((a, b) => a.name.localeCompare(b.name));
+  return `<option value="">Choose…</option>` + list.map(i => `<option value="${i.id}" ${i.id === selId ? 'selected' : ''}>${esc(i.name)}</option>`).join('');
+}
+function lineRowHtml(l, idx) {
+  const ing = data.ingredients.find(i => i.id === l.ingId), g = lineGroup.has(l) ? lineGroup.get(l) : (ing ? ing.group : '');
+  return `<tr data-i="${idx}"><td><select class="in" data-f="lg" aria-label="Group"><option value="">All groups</option>${groupsList().map(x => `<option ${x === g ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></td>
+    <td><select class="in" data-f="li" aria-label="Ingredient">${ingOptions(g, l.ingId)}</select></td>
+    <td><input class="in num" type="number" min="0" step="any" data-f="qty" value="${nv(l.qty)}" placeholder="0" aria-label="Quantity"></td>
+    <td data-c="unit"></td><td class="num" data-c="cpu"></td><td class="num" data-c="lc"></td>
+    <td class="act"><button class="btn danger sm" data-act="rmline" aria-label="Remove line">✕</button></td></tr>`;
+}
+function fillLines() {
+  const d = dishById(ui.dishId); if (!d) return;
+  $('#lines tbody', modal).innerHTML = d.lines.length ? d.lines.map(lineRowHtml).join('') : `<tr><td colspan="7" class="empty">No ingredients yet. Click “Add ingredient”.</td></tr>`;
+  updateRecipe();
+}
+function updateRecipe() {
+  const d = dishById(ui.dishId); if (!d) return; const map = ingMap(), c = calcDish(d, map, overheadApplied());
+  $$('#lines tbody tr[data-i]', modal).forEach(tr => {
+    const l = d.lines[+tr.dataset.i], ing = map.get(l.ingId), cp = ing ? cpu(ing) : null;
+    $('[data-c="unit"]', tr).textContent = ing ? ing.baseUnit : ''; $('[data-c="cpu"]', tr).textContent = fin(cp) ? '₱' + cp.toFixed(4) : (ing ? 'set pack size' : '');
+    $('[data-c="lc"]', tr).textContent = fin(cp) ? money(l.qty * cp) : '';
+  });
+  const set = (k, v, html) => { const el = $(`#sum [data-c="${k}"]`, modal); if (el) { if (html) el.innerHTML = v; else el.textContent = v; } };
+  set('recipe', money(c.recipe)); set('oh', money(c.oh)); set('total', money(c.total)); set('sug', money(c.sug)); set('str', money(c.str));
+  set('profit', money(c.profit)); set('margin', pct(c.margin)); set('status', badge(c.status), true);
+}
+modal.addEventListener('input', e => {
+  const d = dishById(ui.dishId); if (!d) return; const f = e.target.dataset.f; if (!f) return;
+  if (f === 'name') d.name = e.target.value;
+  else if (f === 'price') d.price = e.target.value === '' ? null : n(e.target.value);
+  else if (f === 'qty') d.lines[+e.target.closest('tr').dataset.i].qty = n(e.target.value);
+  else return;
+  persist(); updateRecipe();
+});
+modal.addEventListener('change', e => {
+  const d = dishById(ui.dishId); if (!d) return; const f = e.target.dataset.f;
+  if (f === 'category') { d.category = e.target.value; persist(); }
+  if (f === 'lg') { const tr = e.target.closest('tr'), l = d.lines[+tr.dataset.i]; lineGroup.set(l, e.target.value); $('[data-f="li"]', tr).innerHTML = ingOptions(e.target.value, l.ingId); }
+  if (f === 'li') { d.lines[+e.target.closest('tr').dataset.i].ingId = e.target.value; persist(); updateRecipe(); }
+});
+modal.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const d = dishById(ui.dishId); if (!d) return;
+  if (b.dataset.act === 'close') closeRecipe();
+  if (b.dataset.act === 'addline') { d.lines.push({ ingId: '', qty: 0 }); persist(); fillLines(); const sels = $$('#lines tbody select[data-f="li"]', modal); sels[sels.length - 1].focus(); }
+  if (b.dataset.act === 'rmline') { d.lines.splice(+b.closest('tr').dataset.i, 1); persist(); fillLines(); }
+  if (b.dataset.act === 'dup') { const c = { ...d, id: uid(), name: d.name + ' (copy)', lines: d.lines.map(l => ({ ...l })) }; data.dishes.push(c); persist(); toast('Dish copied.'); openRecipe(c.id); }
+  if (b.dataset.act === 'del') { const c = await ask('Delete this dish?', `“${d.name || 'Unnamed dish'}” and its recipe will be removed.`, [['no', 'Cancel'], ['yes', 'Delete']]); if (c === 'yes') { data.dishes = data.dishes.filter(x => x.id !== d.id); persist(); closeRecipe(); } }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open') && !$('#dialog').classList.contains('open')) closeRecipe(); });
+
+/* ---------- Ingredients ---------- */
+function viewIngredients() {
+  view.innerHTML = `
+  <div class="head"><div><h1>Ingredients and packaging</h1><p class="muted">One row per item you buy. Cost per unit includes the delivery fee and usable yield. Leave the delivery fee blank if there is none.</p></div>
+    <div class="row"><button class="btn ghost" data-act="paste">Paste from spreadsheet</button><button class="btn" data-act="adding">+ Add ingredient</button></div></div>
+  <div id="pastebox" class="card" style="display:${ui.showPaste ? 'block' : 'none'}"><h3>Paste rows from Excel or Google Sheets</h3>
+    <p class="muted small">Columns in this order: Ingredient, Group, Purchase unit, Pack price, Pack size, Base unit, Usable yield %, Delivery fee, Packs per purchase. A header row is skipped automatically. Yield and packs can be left blank (100% and 1).</p>
+    <textarea class="in" id="pastearea" rows="6" placeholder="Espresso beans&#9;Coffee&#9;1 kg bag&#9;900&#9;1000&#9;g&#9;100%&#9;0&#9;1"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" data-act="doPaste">Add these rows</button><button class="btn ghost" data-act="paste">Close</button></div></div>
+  <div class="row" style="margin-bottom:12px"><input class="in" id="ingsearch" style="max-width:280px" placeholder="Search ingredients…" value="${esc(ui.search)}" aria-label="Search ingredients">
+    <select class="in" id="inggroup" style="max-width:200px" aria-label="Filter by group"></select><span class="muted small" id="ingcount"></span></div>
+  <div class="tablewrap"><table class="tbl" id="ingtbl" style="min-width:1100px"><thead><tr>
+    <th style="min-width:190px">Ingredient</th><th style="min-width:110px">Group</th><th style="min-width:110px">Purchase unit</th><th class="num" style="min-width:90px">Pack price (₱)</th><th class="num" style="min-width:80px">Pack size</th>
+    <th style="min-width:80px">Base unit</th><th class="num" style="min-width:80px">Yield %</th><th class="num" style="min-width:90px">Delivery fee (₱)</th><th class="num" style="min-width:80px">Packs per purchase</th>
+    <th class="num">Transport per pack</th><th class="num">Cost per unit</th><th></th></tr></thead><tbody></tbody></table></div>
+  <datalist id="groupsDL"></datalist><datalist id="unitsDL">${['g', 'kg', 'ml', 'l', 'pc', 'slice', 'tbsp', 'tsp', 'cup', 'oz'].map(u => `<option>${u}</option>`).join('')}</datalist>`;
+  refreshGroups(); fillIng();
+}
+function refreshGroups() {
+  const gs = groupsList(); const sel = $('#inggroup'); if (!sel) return;
+  sel.innerHTML = `<option value="">All groups</option>` + gs.map(g => `<option ${g === ui.group ? 'selected' : ''}>${esc(g)}</option>`).join('');
+  $('#groupsDL').innerHTML = gs.map(g => `<option value="${esc(g)}">`).join('');
+}
+function fillIng() {
+  const q = ui.search.trim().toLowerCase();
+  const rows = data.ingredients.filter(i => (!ui.group || i.group === ui.group) && (!q || (i.name + ' ' + i.group).toLowerCase().includes(q)));
+  $('#ingcount').textContent = `${rows.length} of ${data.ingredients.length}`;
+  $('#ingtbl tbody').innerHTML = rows.length ? rows.map(i => `<tr data-id="${i.id}">
+    <td><input class="in" data-f="name" value="${esc(i.name)}" placeholder="Ingredient" aria-label="Ingredient"></td>
+    <td><input class="in" data-f="group" list="groupsDL" value="${esc(i.group)}" aria-label="Group"></td>
+    <td><input class="in" data-f="purchaseUnit" value="${esc(i.purchaseUnit)}" placeholder="1 kg bag" aria-label="Purchase unit"></td>
+    <td><input class="in num" type="number" min="0" step="any" data-f="packPrice" value="${nv(i.packPrice)}" aria-label="Pack price"></td>
+    <td><input class="in num" type="number" min="0" step="any" data-f="packSize" value="${nv(i.packSize)}" aria-label="Pack size"></td>
+    <td><input class="in" data-f="baseUnit" list="unitsDL" value="${esc(i.baseUnit)}" aria-label="Base unit"></td>
+    <td><input class="in num" type="number" min="0" max="100" step="any" data-f="yieldPct" value="${Math.round(i.yieldPct * 10000) / 100}" aria-label="Usable yield percent"></td>
+    <td><input class="in num" type="number" min="0" step="any" data-f="deliveryFee" value="${nv(i.deliveryFee)}" aria-label="Delivery fee"></td>
+    <td><input class="in num" type="number" min="1" step="any" data-f="packsPerPurchase" value="${nv(i.packsPerPurchase)}" aria-label="Packs per purchase"></td>
+    <td class="num" data-c="tr"></td><td class="num" data-c="cpu"></td>
+    <td class="act"><button class="btn danger sm" data-act="deling" aria-label="Delete ingredient">✕</button></td></tr>`).join('')
+    : `<tr><td colspan="12" class="empty">${data.ingredients.length ? 'No ingredients match your search.' : 'No ingredients yet. Click “Add ingredient”, or paste rows from your spreadsheet.'}</td></tr>`;
+  updateIng();
+}
+function updateIng() {
+  $$('#ingtbl tbody tr[data-id]').forEach(tr => {
+    const i = data.ingredients.find(x => x.id === tr.dataset.id); if (!i) return; const c = cpu(i);
+    $('[data-c="tr"]', tr).textContent = money(transport(i)); $('[data-c="cpu"]', tr).textContent = fin(c) ? '₱' + c.toFixed(4) : '–';
+  });
+}
+view.addEventListener('input', e => {
+  if (e.target.id === 'ingsearch') { ui.search = e.target.value; fillIng(); return; }
+  const tr = e.target.closest('#ingtbl tr[data-id]'); if (!tr) return; const i = data.ingredients.find(x => x.id === tr.dataset.id); if (!i) return; const f = e.target.dataset.f, v = e.target.value;
+  if (['name', 'group', 'purchaseUnit', 'baseUnit'].includes(f)) i[f] = v;
+  else if (f === 'yieldPct') i.yieldPct = v === '' ? 1 : n(v) / 100;
+  else if (f === 'packsPerPurchase') i.packsPerPurchase = v === '' ? 1 : n(v);
+  else i[f] = n(v);
+  persist(); updateIng();
+});
+view.addEventListener('change', e => {
+  if (e.target.id === 'inggroup') { ui.group = e.target.value; fillIng(); }
+  if (e.target.dataset && e.target.dataset.f === 'group' && e.target.closest('#ingtbl')) refreshGroups();
+});
+view.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b || ui.view !== 'ingredients') return; const act = b.dataset.act;
+  if (act === 'adding') {
+    const i = { id: uid(), name: '', group: ui.group || '', purchaseUnit: '', packPrice: 0, packSize: 0, baseUnit: '', yieldPct: 1, deliveryFee: 0, packsPerPurchase: 1 };
+    data.ingredients.unshift(i); ui.search = ''; $('#ingsearch').value = ''; persist(); fillIng(); const inp = $(`tr[data-id="${i.id}"] input`); if (inp) inp.focus();
+  }
+  if (act === 'paste') { ui.showPaste = !ui.showPaste; $('#pastebox').style.display = ui.showPaste ? 'block' : 'none'; if (ui.showPaste) $('#pastearea').focus(); }
+  if (act === 'doPaste') {
+    const lines = $('#pastearea').value.split(/\r?\n/).filter(l => l.trim()); let added = 0;
+    for (const line of lines) {
+      const c = (line.includes('\t') ? line.split('\t') : line.split(',')).map(x => x.trim()); if (!c[0] || /^ingredient$/i.test(c[0])) continue;
+      const y = c[6] === undefined || c[6] === '' ? 1 : (/%/.test(c[6]) || parseNum(c[6]) > 1 ? parseNum(c[6]) / 100 : parseNum(c[6]));
+      data.ingredients.push({ id: uid(), name: c[0], group: c[1] || '', purchaseUnit: c[2] || '', packPrice: parseNum(c[3]), packSize: parseNum(c[4]), baseUnit: c[5] || '', yieldPct: y > 0 ? y : 1, deliveryFee: parseNum(c[7]), packsPerPurchase: parseNum(c[8]) || 1 }); added++;
+    }
+    if (added) { persist(); $('#pastearea').value = ''; ui.showPaste = false; viewIngredients(); toast(`${added} ingredient${added > 1 ? 's' : ''} added.`); } else toast('Nothing to add. Check the columns.');
+  }
+  if (act === 'deling') {
+    const tr = b.closest('tr[data-id]'), i = data.ingredients.find(x => x.id === tr.dataset.id); if (!i) return;
+    const used = data.dishes.filter(d => d.lines.some(l => l.ingId === i.id)).length;
+    const c = await ask('Delete this ingredient?', `“${i.name || 'Unnamed'}” will be removed.${used ? ` It is used in ${used} dish${used > 1 ? 'es' : ''}; those recipe lines will show as missing.` : ''}`, [['no', 'Cancel'], ['yes', 'Delete']]);
+    if (c === 'yes') { data.ingredients = data.ingredients.filter(x => x.id !== i.id); persist(); refreshGroups(); fillIng(); }
+  }
+});
+
+/* ---------- Settings ---------- */
+function viewSettings() {
+  const s = data.settings;
+  view.innerHTML = `
+  <div class="head"><div><h1>Settings</h1><p class="muted">These drive every price. Yellow fields are the ones to set first.</p></div></div>
+  <div class="two">
+  <div class="card"><h2 style="margin-bottom:10px">Pricing rules</h2><div class="grid">
+    <div><label class="f" for="s-target">Target profit margin (minimum), %</label><input class="in num hl" id="s-target" type="number" step="any" data-s="targetMargin" value="${Math.round(s.targetMargin * 10000) / 100}"><p class="muted small">Margin = profit ÷ selling price. 66.7% means price = 3× cost. Items below this are flagged.</p></div>
+    <div><label class="f" for="s-stretch">Stretch profit margin (upper goal), %</label><input class="in num hl" id="s-stretch" type="number" step="any" data-s="stretchMargin" value="${Math.round(s.stretchMargin * 10000) / 100}"><p class="muted small">75% means price = 4× cost. Used for the Stretch price column.</p></div>
+    <div><label class="f" for="s-round">Round suggested prices up to the nearest (₱)</label><select class="in hl" id="s-round" data-s="round">${[1, 5, 10].map(v => `<option ${v === s.round ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    <div><label class="f" for="s-inc">Include overhead in item cost?</label><select class="in hl" id="s-inc" data-s="includeOverhead"><option ${s.includeOverhead ? 'selected' : ''}>Yes</option><option ${!s.includeOverhead ? 'selected' : ''}>No</option></select><p class="muted small">Choose No to price on ingredients and packaging only.</p></div>
+  </div></div>
+  <div class="card"><h2 style="margin-bottom:10px">Monthly overhead (₱)</h2><div id="ohlist" class="grid" style="gap:8px">
+    ${s.overhead.map(o => `<div class="row" data-oid="${o.id}" style="flex-wrap:nowrap"><input class="in" data-o="name" value="${esc(o.name)}" aria-label="Overhead name"><input class="in num" style="max-width:130px" type="number" min="0" step="any" data-o="amount" value="${nv(o.amount)}" placeholder="0" aria-label="Monthly amount"><button class="btn danger sm" data-act="rmoh" aria-label="Remove">✕</button></div>`).join('')}</div>
+    <div style="margin:10px 0"><button class="btn ghost sm" data-act="addoh">+ Add overhead item</button></div>
+    <div class="grid" style="gap:8px"><div class="row" style="justify-content:space-between"><span>Total monthly overhead</span><b id="oh-total"></b></div>
+    <div><label class="f" for="s-items">Expected cups / items sold per month</label><input class="in num hl" id="s-items" type="number" min="0" step="any" data-s="itemsPerMonth" value="${nv(s.itemsPerMonth)}"><p class="muted small">A guess is fine, for example 20 a day × 25 days. It changes every price.</p></div>
+    <div class="row" style="justify-content:space-between"><span>Overhead added to each item</span><b id="oh-per"></b></div></div></div>
+  </div>
+  <div class="card"><h2 style="margin-bottom:10px">Menu categories</h2><div id="catlist" class="grid" style="gap:8px;max-width:520px"></div>
+    <div class="row" style="margin-top:10px;max-width:520px"><input class="in" id="newcat" placeholder="New category name"><button class="btn" data-act="addcat">Add</button></div></div>`;
+  fillCats(); updateSettings();
+}
+function fillCats() {
+  $('#catlist').innerHTML = data.categories.map((c, i) => `<div class="row" data-ci="${i}" style="flex-wrap:nowrap"><input class="in" data-k="cat" value="${esc(c)}" aria-label="Category name"><span class="muted small" style="white-space:nowrap">${data.dishes.filter(d => d.category === c).length} dishes</span><button class="btn danger sm" data-act="rmcat" aria-label="Delete category">✕</button></div>`).join('');
+}
+function updateSettings() { $('#oh-total').textContent = money(overheadTotal()); $('#oh-per').textContent = money(overheadApplied()); }
+view.addEventListener('input', e => {
+  if (ui.view !== 'settings') return;
+  const t = e.target;
+  if (t.dataset.s) {
+    const k = t.dataset.s; const s = data.settings;
+    if (k === 'targetMargin' || k === 'stretchMargin') s[k] = n(t.value) / 100; else if (k === 'itemsPerMonth') s[k] = n(t.value); else return;
+    persist(); updateSettings();
+  }
+  if (t.dataset.o) { const o = data.settings.overhead.find(x => x.id === t.closest('[data-oid]').dataset.oid); if (!o) return; o[t.dataset.o] = t.dataset.o === 'amount' ? n(t.value) : t.value; persist(); updateSettings(); }
+  if (t.dataset.k === 'cat') {
+    const i = +t.closest('[data-ci]').dataset.ci, old = data.categories[i], nu = t.value.trim();
+    if (!nu || data.categories.some((c, j) => j !== i && c === nu)) return;
+    data.categories[i] = nu; data.dishes.forEach(d => { if (d.category === old) d.category = nu; }); if (ui.category === old) ui.category = nu; persist();
+  }
+});
+view.addEventListener('change', e => {
+  if (ui.view !== 'settings') return; const t = e.target;
+  if (t.dataset.s === 'round') { data.settings.round = n(t.value, 5); persist(); }
+  if (t.dataset.s === 'includeOverhead') { data.settings.includeOverhead = t.value === 'Yes'; persist(); updateSettings(); }
+  if (t.dataset.k === 'cat') { fillCats(); }
+});
+view.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b || ui.view !== 'settings') return; const act = b.dataset.act;
+  if (act === 'addoh') { data.settings.overhead.push({ id: uid(), name: '', amount: 0 }); persist(); viewSettings(); const rows = $$('#ohlist input[data-o="name"]'); rows[rows.length - 1].focus(); }
+  if (act === 'rmoh') { const id = b.closest('[data-oid]').dataset.oid; data.settings.overhead = data.settings.overhead.filter(o => o.id !== id); persist(); viewSettings(); }
+  if (act === 'addcat') { const v = $('#newcat').value.trim(); if (!v) return; if (data.categories.includes(v)) return toast('That category already exists.'); data.categories.push(v); persist(); viewSettings(); }
+  if (act === 'rmcat') {
+    const i = +b.closest('[data-ci]').dataset.ci, c = data.categories[i], cnt = data.dishes.filter(d => d.category === c).length;
+    if (data.categories.length === 1) return toast('Keep at least one category.');
+    if (cnt) return toast(`Move or delete the ${cnt} dish${cnt > 1 ? 'es' : ''} in “${c}” first.`);
+    data.categories.splice(i, 1); persist(); viewSettings();
+  }
+});
+
+/* ---------- Data (GitHub sync + backup) ---------- */
+function viewData() {
+  const c = gh.cfg;
+  view.innerHTML = `
+  <div class="head"><div><h1>Data and backup</h1><p class="muted">Your numbers are saved in this browser automatically. Connect a private GitHub repo to keep one copy across devices.</p></div></div>
+  <div class="two">
+  <div class="card"><h2 style="margin-bottom:6px">GitHub sync</h2>
+    <div class="notice" style="margin-bottom:10px">Use a <b>private</b> repo for your data, separate from the public repo that hosts this page. Step-by-step instructions are in SETUP.md.</div>
+    <div id="syncbox"></div>
+    <form id="ghform" autocomplete="off" class="grid" style="gap:8px;margin-top:10px">
+      <div><label class="f" for="g-owner">Your GitHub username</label><input class="in" id="g-owner" value="${esc(c ? c.owner : '')}" placeholder="yourname" required></div>
+      <div><label class="f" for="g-repo">Private data repo name</label><input class="in" id="g-repo" value="${esc(c ? c.repo : '')}" placeholder="olive-oak-data" required></div>
+      <div class="row"><div style="flex:1"><label class="f" for="g-branch">Branch</label><input class="in" id="g-branch" value="${esc(c ? c.branch : 'main')}" required></div>
+        <div style="flex:1"><label class="f" for="g-path">File name</label><input class="in" id="g-path" value="${esc(c ? c.path : 'data.json')}" required></div></div>
+      <div><label class="f" for="g-token">Access token (fine-grained, Contents read and write, that repo only)</label><input class="in" id="g-token" type="password" value="${c ? '••••••••••••' : ''}" placeholder="github_pat_…" ${c ? '' : 'required'} autocomplete="off"></div>
+      <div class="row"><button class="btn" type="submit" id="g-connect">${c ? 'Update connection' : 'Connect'}</button>${c ? '<button class="btn danger" type="button" data-act="disc">Disconnect</button>' : ''}</div>
+      <div class="err" id="g-err"></div>
+    </form>
+    <p class="muted small">The token is stored only in this browser. Do not connect on a shared computer.</p></div>
+  <div class="card"><h2 style="margin-bottom:6px">Backup</h2>
+    <p class="muted">Download a copy of everything, or restore from a previous download.</p>
+    <div class="row" style="margin:10px 0"><button class="btn" data-act="export">Export backup (JSON)</button><button class="btn ghost" data-act="import">Import backup…</button><input type="file" id="importfile" accept="application/json,.json" hidden></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+    <h3 style="margin-bottom:6px">Try it out</h3>
+    <p class="muted">Load made-up sample ingredients and dishes to see how everything works. This replaces what is currently in the app.</p>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" data-act="sample">Load sample data</button><button class="btn danger" data-act="clear">Clear everything</button></div></div>
+  </div>`;
+  updateSyncBox();
+}
+function updateSyncBox() {
+  const el = $('#syncbox'); if (!el) return; const c = gh.cfg;
+  const text = { local: c ? 'Connected. Waiting to sync.' : 'Not connected. Data is saved in this browser only.', pending: 'Changes waiting to be saved to GitHub…', syncing: 'Saving to GitHub…', synced: 'All changes are saved to GitHub.', error: 'Last sync failed: ' + gh.msg, conflict: 'GitHub has a different version. Click the status pill at the top to resolve.' }[gh.state];
+  el.innerHTML = `<p><b>Status:</b> ${esc(text)}</p>${c ? `<p class="muted small">Repo: ${esc(c.owner)}/${esc(c.repo)} · ${esc(c.branch)} · ${esc(c.path)}</p>` : ''}`;
+}
+view.addEventListener('submit', async e => {
+  if (e.target.id !== 'ghform') return; e.preventDefault();
+  const tok = $('#g-token').value.trim(), old = gh.cfg;
+  const cfg = { owner: $('#g-owner').value.trim(), repo: $('#g-repo').value.trim(), branch: $('#g-branch').value.trim() || 'main', path: $('#g-path').value.trim() || 'data.json', token: /^•+$/.test(tok) && old ? old.token : tok };
+  if (!cfg.owner || !cfg.repo || !cfg.token) { $('#g-err').textContent = 'Fill in username, repo and token.'; return; }
+  const btn = $('#g-connect'); btn.disabled = true; btn.textContent = 'Connecting…'; $('#g-err').textContent = '';
+  const r = await connect(cfg); btn.disabled = false;
+  if (r.ok) viewData(); else { btn.textContent = 'Connect'; $('#g-err').textContent = r.msg; if (old) gh.cfg = old; }
+});
+view.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b || ui.view !== 'data') return; const act = b.dataset.act;
+  if (act === 'disc') { const c = await ask('Disconnect from GitHub?', 'Your data stays in this browser and in the GitHub repo. Syncing stops.', [['no', 'Cancel'], ['yes', 'Disconnect']]); if (c === 'yes') { disconnect(); viewData(); } }
+  if (act === 'export') { download(`olive-and-oak-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2), 'application/json'); toast('Backup downloaded.'); }
+  if (act === 'import') $('#importfile').click();
+  if (act === 'sample') { const c = await ask('Load sample data?', 'This replaces your current ingredients, dishes and settings with made-up examples.', [['no', 'Cancel'], ['yes', 'Load sample']]); if (c === 'yes') { data = sanitize(sampleData()); persist(); ui.category = data.categories[0]; render(); toast('Sample data loaded.'); } }
+  if (act === 'clear') { const c = await ask('Clear everything?', 'This deletes all ingredients, dishes and settings from the app' + (gh.cfg ? ' and, once synced, from GitHub too (earlier versions stay in the repo history)' : '') + '. Export a backup first if unsure.', [['no', 'Cancel'], ['yes', 'Clear everything']]); if (c === 'yes') { data = defaultData(); persist(); render(); toast('Cleared.'); } }
+});
+view.addEventListener('change', async e => {
+  if (e.target.id !== 'importfile') return; const f = e.target.files[0]; if (!f) return;
+  try {
+    const parsed = sanitize(JSON.parse(await f.text())); const c = await ask('Import this backup?', `It has ${parsed.ingredients.length} ingredients and ${parsed.dishes.length} dishes. It replaces what is in the app now.`, [['no', 'Cancel'], ['yes', 'Import']]);
+    if (c === 'yes') { data = parsed; persist(); render(); toast('Backup imported.'); }
+  } catch (err) { toast('That file could not be read as a backup.'); }
+  e.target.value = '';
+});
+
+/* ---------- sample data (made-up numbers) ---------- */
+function sampleData() {
+  const d = defaultData();
+  const oh = [['Electricity', 2500], ['Water', 600], ['Labor (salaries and wages)', 3000], ['Rent', 0], ['Transportation and fuel (general errands)', 0], ['Other (internet, maintenance, fees, cleaning supplies)', 0]];
+  d.settings.overhead = oh.map(([name, amount]) => ({ id: uid(), name, amount }));
+  const ING = [['Espresso beans', 'Coffee', '1 kg bag', 1000, 1000, 'g', 1, 0, 1], ['Fresh milk', 'Dairy', '1 L carton', 120, 1000, 'ml', 1, 0, 1], ['Oat milk', 'Dairy', '1 L carton', 280, 1000, 'ml', 1, 80, 6],
+    ['Vanilla syrup', 'Coffee', '750 ml bottle', 420, 750, 'ml', 1, 0, 1], ['Paper cup 12oz', 'Packaging', 'pack of 50', 250, 50, 'pc', 1, 0, 1], ['Cup lid', 'Packaging', 'pack of 50', 150, 50, 'pc', 1, 0, 1],
+    ['Ciabatta roll', 'Bakery', 'pack of 6', 270, 6, 'pc', 1, 0, 1], ['Sourdough slice', 'Bakery', 'loaf (12 slices)', 240, 12, 'slice', 1, 0, 1], ['Chicken breast', 'Meat', '1 kg', 260, 1000, 'g', 0.75, 0, 1],
+    ['Bacon', 'Meat', '500 g pack', 380, 500, 'g', 0.9, 0, 1], ['Ham', 'Meat', '250 g pack', 190, 250, 'g', 1, 0, 1], ['Salmon fillet', 'Seafood', '1 kg', 1100, 1000, 'g', 0.85, 150, 3],
+    ['Mozzarella', 'Dairy', '1 kg block', 650, 1000, 'g', 1, 0, 1], ['Parmesan', 'Dairy', '200 g wedge', 520, 200, 'g', 1, 0, 1], ['Butter', 'Dairy', '225 g block', 135, 225, 'g', 1, 0, 1],
+    ['Eggs', 'Dairy', 'tray of 30', 270, 30, 'pc', 1, 0, 1], ['Spaghetti', 'Dry goods', '1 kg pack', 130, 1000, 'g', 1, 0, 1], ['Olive oil', 'Dry goods', '1 L bottle', 650, 1000, 'ml', 1, 0, 1],
+    ['Romaine lettuce', 'Produce', '1 kg', 220, 1000, 'g', 0.8, 0, 1], ['Cherry tomatoes', 'Produce', '1 kg', 200, 1000, 'g', 0.95, 0, 1], ['Potatoes', 'Produce', '1 kg', 90, 1000, 'g', 0.85, 0, 1], ['Avocado', 'Produce', '1 kg', 250, 1000, 'g', 0.65, 0, 1]];
+  d.ingredients = ING.map(r => ({ id: uid(), name: r[0], group: r[1], purchaseUnit: r[2], packPrice: r[3], packSize: r[4], baseUnit: r[5], yieldPct: r[6], deliveryFee: r[7], packsPerPurchase: r[8] }));
+  const id = Object.fromEntries(d.ingredients.map(i => [i.name, i.id]));
+  const DISH = [['Coffee', 'Latte', 160, [['Espresso beans', 18], ['Fresh milk', 200], ['Paper cup 12oz', 1], ['Cup lid', 1]]],
+    ['Coffee', 'Vanilla Oat Latte', 195, [['Espresso beans', 18], ['Oat milk', 200], ['Vanilla syrup', 15], ['Paper cup 12oz', 1], ['Cup lid', 1]]],
+    ['Sandwiches', 'Ham and Cheese Ciabatta', 280, [['Ciabatta roll', 1], ['Ham', 50], ['Mozzarella', 40], ['Butter', 8]]],
+    ['Pasta', 'Carbonara', 360, [['Spaghetti', 120], ['Bacon', 50], ['Eggs', 1], ['Parmesan', 15], ['Olive oil', 5]]],
+    ['Salad', 'Caesar Salad', 320, [['Romaine lettuce', 120], ['Chicken breast', 80], ['Parmesan', 15], ['Olive oil', 10]]],
+    ['Mains', 'Pan-Seared Salmon', 720, [['Salmon fillet', 180], ['Potatoes', 150], ['Butter', 15], ['Olive oil', 10]]],
+    ['All Day Breakfast', 'Avocado Toast', 330, [['Sourdough slice', 2], ['Avocado', 80], ['Eggs', 1], ['Olive oil', 5], ['Cherry tomatoes', 30]]]];
+  d.dishes = DISH.map(([category, name, price, lines]) => ({ id: uid(), category, name, price, lines: lines.map(([k, qty]) => ({ ingId: id[k], qty })) }));
+  return d;
+}
+
+
+/* ---------- login + roles ---------- */
+const LS_AUTH = 'oo_costing_auth_v1', SS_ME = 'oo_costing_session_v1';
+let auth; try { auth = JSON.parse(localStorage.getItem(LS_AUTH) || 'null'); } catch (e) { auth = null; }
+if (!auth || !Array.isArray(auth.users)) auth = { users: [] };
+const saveAuth = () => { try { localStorage.setItem(LS_AUTH, JSON.stringify(auth)); } catch (e) { toast('Could not save login details in this browser.'); } };
+let me = null;
+const can = v => !!me && (me.role === 'owner' || v === 'pos' || v === 'sales');
+const b64 = u => btoa(String.fromCharCode(...u));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const newSalt = () => b64(crypto.getRandomValues(new Uint8Array(16)));
+async function hashPw(pw, salt) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return b64(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: unb64(salt), iterations: 150000, hash: 'SHA-256' }, k, 256)));
+}
+async function mkUser(name, pw, role) { const salt = newSalt(); return { id: uid(), name, role, salt, hash: await hashPw(pw, salt) }; }
+
+function showLogin() {
+  const first = !auth.users.length, L = $('#login');
+  $('#who').textContent = '';
+  L.style.display = 'flex';
+  L.innerHTML = `<form class="lcard" id="lform" autocomplete="off">
+    <div class="row" style="gap:8px"><span class="leaf" style="background:var(--olive)"></span><h2>Olive and Oak</h2></div>
+    <h3>${first ? 'Create the owner account' : 'Log in'}</h3>
+    <p class="muted small">${first ? 'First time on this device. Choose the name and password you will use as the owner.' : 'Enter your name and password to continue.'}</p>
+    <div><label class="f" for="l-name">Name</label><input class="in" id="l-name" required></div>
+    <div><label class="f" for="l-pw">Password</label><input class="in" id="l-pw" type="password" required></div>
+    ${first ? '<div><label class="f" for="l-pw2">Repeat password</label><input class="in" id="l-pw2" type="password" required></div>' : ''}
+    <button class="btn" type="submit">${first ? 'Create and continue' : 'Log in'}</button><div class="err" id="l-err"></div></form>`;
+  $('#l-name').focus();
+  $('#lform').onsubmit = async e => {
+    e.preventDefault(); const nm = $('#l-name').value.trim(), pw = $('#l-pw').value, err = $('#l-err'); err.textContent = '';
+    if (first) {
+      if (pw.length < 6) { err.textContent = 'Use at least 6 characters.'; return; }
+      if (pw !== $('#l-pw2').value) { err.textContent = 'The two passwords do not match.'; return; }
+      const u = await mkUser(nm, pw, 'owner'); auth.users.push(u); saveAuth(); login(u); return;
+    }
+    const u = auth.users.find(x => x.name.toLowerCase() === nm.toLowerCase());
+    if (!u || (await hashPw(pw, u.salt)) !== u.hash) { await new Promise(r => setTimeout(r, 700)); err.textContent = 'Wrong name or password.'; return; }
+    login(u);
+  };
+}
+function login(u) {
+  me = u; try { sessionStorage.setItem(SS_ME, u.id); } catch (e) { /* ignore */ }
+  const L = $('#login'); L.style.display = 'none'; L.innerHTML = '';
+  $('#who').textContent = u.name + ' (' + u.role + ')';
+  ui.view = u.role === 'owner' ? 'dashboard' : 'pos'; render(); window.scrollTo(0, 0);
+}
+function logout() {
+  try { sessionStorage.removeItem(SS_ME); } catch (e) { /* ignore */ }
+  me = null; cart.length = 0; pos.disc = 0; pos.tender = ''; showLogin();
+}
+function bootAuth() {
+  let sid = null; try { sid = sessionStorage.getItem(SS_ME); } catch (e) { /* ignore */ }
+  const u = auth.users.find(x => x.id === sid);
+  if (u) { me = u; $('#who').textContent = u.name + ' (' + u.role + ')'; if (!can(ui.view)) ui.view = 'pos'; render(); } else showLogin();
+}
+$('#who').addEventListener('click', async () => {
+  if (!me) return;
+  const c = await ask(me.name, 'Signed in as ' + me.role + '.', me.role === 'owner' ? [['staff', 'Manage staff'], ['out', 'Log out']] : [['no', 'Cancel'], ['out', 'Log out']]);
+  if (c === 'out') logout(); if (c === 'staff') staffUI();
+});
+function staffUI() {
+  const d = $('#dialog');
+  d.innerHTML = `<div class="scrim" data-s="x"></div><div class="dlg" style="top:6vh;max-height:88vh;overflow:auto"><h2>Staff logins</h2>
+    <p class="muted small">Logins are saved on this device. Repeat on each device that needs them.</p>
+    ${auth.users.map(u => `<div class="row" data-u="${u.id}" style="flex-wrap:nowrap;margin:6px 0;justify-content:flex-start"><div style="flex:1;min-width:0"><b>${esc(u.name)}</b><div class="muted small">${u.role}</div></div>
+      <input class="in" type="password" placeholder="New password" style="max-width:130px" aria-label="New password"><button class="btn ghost sm" data-s="pw">Set</button>${u.id !== me.id ? '<button class="btn danger sm" data-s="del" aria-label="Remove">✕</button>' : ''}</div>`).join('')}
+    <h3 style="margin-top:14px">Add a person</h3><div class="grid" style="gap:6px;margin-top:6px"><input class="in" id="n-name" placeholder="Name"><input class="in" id="n-pw" type="password" placeholder="Password (4+ characters)">
+      <select class="in" id="n-role"><option value="cashier">Cashier (POS and sales only)</option><option value="owner">Owner (everything)</option></select><button class="btn" data-s="add">Add</button></div>
+    <div class="err" id="n-err"></div><div class="row" style="margin-top:12px"><button class="btn ghost" data-s="x">Close</button></div></div>`;
+  d.classList.add('open');
+  d.onclick = async e => {
+    const b = e.target.closest('[data-s]'); if (!b) return; const a = b.dataset.s, row = b.closest('[data-u]'), u = row && auth.users.find(x => x.id === row.dataset.u);
+    if (a === 'x') { d.classList.remove('open'); d.innerHTML = ''; d.onclick = null; return; }
+    if (a === 'pw' && u) { const pw = $('input', row).value; if (pw.length < 4) { toast('Use at least 4 characters.'); return; } u.salt = newSalt(); u.hash = await hashPw(pw, u.salt); saveAuth(); toast('Password updated.'); }
+    if (a === 'del' && u) { auth.users = auth.users.filter(x => x.id !== u.id); saveAuth(); staffUI(); }
+    if (a === 'add') {
+      const nm = $('#n-name').value.trim(), pw = $('#n-pw').value, err = $('#n-err');
+      if (!nm || pw.length < 4) { err.textContent = 'Enter a name and a password of 4+ characters.'; return; }
+      if (auth.users.some(x => x.name.toLowerCase() === nm.toLowerCase())) { err.textContent = 'That name is already used.'; return; }
+      auth.users.push(await mkUser(nm, pw, $('#n-role').value)); saveAuth(); staffUI();
+    }
+  };
+}
+
+/* ---------- POS ---------- */
+const METHODS = ['Cash', 'GCash', 'Card'];
+const cart = [], pos = { cat: 'All', disc: 0, method: 'Cash', tender: '' };
+const cartTotals = () => { const sub = cart.reduce((a, l) => a + l.price * l.qty, 0), disc = Math.min(sub, sub * n(pos.disc) / 100); return { sub, disc, total: sub - disc }; };
+function viewPOS() {
+  if (pos.cat !== 'All' && !data.categories.includes(pos.cat)) pos.cat = 'All';
+  const items = data.dishes.filter(d => d.name && d.price > 0 && (pos.cat === 'All' || d.category === pos.cat));
+  view.innerHTML = `<div class="head"><div><h1>Point of sale</h1><p class="muted">Tap a dish to add it. Only dishes with a selling price appear.</p></div></div>
+  <div class="pos"><div><div class="pills">${['All', ...data.categories].map(c => `<button data-p="cat" data-v="${esc(c)}" class="${c === pos.cat ? 'on' : ''}">${esc(c)}</button>`).join('')}</div>
+    <div class="pgrid">${items.length ? items.map(d => `<button class="pitem" data-p="add" data-k="${d.id}"><b>${esc(d.name)}</b><span>${money(d.price)}</span></button>`).join('') : '<div class="empty" style="grid-column:1/-1">No priced dishes here yet. Set prices on the Menu tab.</div>'}</div></div>
+    <div class="card cart" id="cart"></div></div>`;
+  fillCart();
+}
+function fillCart() {
+  const el = $('#cart'); if (!el) return; const t = cartTotals();
+  el.innerHTML = `<h2 style="margin-bottom:8px">Current order</h2>
+  ${cart.length ? cart.map(l => `<div class="cl"><div class="nm">${esc(l.name)}<div class="muted small">${money(l.price)}</div></div><button class="qty" data-p="dec" data-k="${l.id}" aria-label="Less">−</button><b>${l.qty}</b><button class="qty" data-p="inc" data-k="${l.id}" aria-label="More">+</button><b style="min-width:70px;text-align:right">${money(l.price * l.qty)}</b></div>`).join('') : '<div class="empty">Nothing added yet.</div>'}
+  <div style="margin-top:10px"><div class="tot"><span>Subtotal</span><span>${money(t.sub)}</span></div>
+  <div class="tot"><span>Discount %</span><input class="in num" id="p-disc" type="number" min="0" max="100" step="any" style="max-width:90px" value="${nv(pos.disc)}" placeholder="0"></div>
+  <div class="tot big"><span>Total</span><span id="p-total">${money(t.total)}</span></div></div>
+  <div class="pills" style="margin:10px 0">${METHODS.map(m => `<button data-p="m" data-v="${m}" class="${m === pos.method ? 'on' : ''}">${m}</button>`).join('')}</div>
+  ${pos.method === 'Cash' ? '<div class="tot"><span>Cash received</span><input class="in num hl" id="p-tender" type="number" min="0" step="any" style="max-width:120px" value="' + esc(pos.tender) + '"></div><div class="tot"><span>Change</span><b id="p-change"></b></div>' : ''}
+  <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" data-p="pay">Charge ${money(t.total)}</button><button class="btn ghost" data-p="clr">Clear</button></div><div class="err" id="p-err"></div>`;
+  updChange();
+}
+function updChange() { const c = $('#p-change'); if (c) c.textContent = pos.tender === '' ? '–' : money(n(pos.tender) - cartTotals().total); }
+function updTotals() { const t = cartTotals(); $('#p-total').textContent = money(t.total); const p = $('[data-p="pay"]'); if (p) p.textContent = 'Charge ' + money(t.total); updChange(); }
+view.addEventListener('input', e => {
+  if (ui.view !== 'pos') return;
+  if (e.target.id === 'p-disc') { pos.disc = Math.max(0, Math.min(100, n(e.target.value))); updTotals(); }
+  if (e.target.id === 'p-tender') { pos.tender = e.target.value; updChange(); }
+});
+view.addEventListener('click', e => {
+  if (ui.view !== 'pos') return; const b = e.target.closest('[data-p]'); if (!b) return; const a = b.dataset.p, k = b.dataset.k;
+  if (a === 'cat') { pos.cat = b.dataset.v; viewPOS(); }
+  else if (a === 'add') { const d = dishById(k); if (!d) return; const l = cart.find(x => x.id === k); if (l) l.qty++; else cart.push({ id: k, name: d.name, price: d.price, qty: 1 }); fillCart(); }
+  else if (a === 'inc') { cart.find(x => x.id === k).qty++; fillCart(); }
+  else if (a === 'dec') { const l = cart.find(x => x.id === k); if (--l.qty <= 0) cart.splice(cart.indexOf(l), 1); fillCart(); }
+  else if (a === 'm') { pos.method = b.dataset.v; fillCart(); }
+  else if (a === 'clr') { cart.length = 0; pos.disc = 0; pos.tender = ''; fillCart(); }
+  else if (a === 'pay') charge();
+});
+function charge() {
+  const err = $('#p-err'); if (!cart.length) { err.textContent = 'Add at least one item.'; return; }
+  const t = cartTotals(), tender = pos.method === 'Cash' ? n(pos.tender) : t.total;
+  if (pos.method === 'Cash' && tender < t.total - 0.005) { err.textContent = 'Cash received is less than the total.'; return; }
+  const map = ingMap();
+  const items = cart.map(l => { const d = dishById(l.id); return { dishId: l.id, name: l.name, qty: l.qty, price: l.price, cost: d ? r4(calcDish(d, map, 0).recipe) : 0 }; });
+  const sale = { id: uid(), no: data.sales.reduce((a, s) => Math.max(a, s.no || 0), 0) + 1, ts: Date.now(), by: me.name, items, subtotal: t.sub, discount: t.disc, total: t.total,
+    method: pos.method, tender, change: tender - t.total, cogs: r4(items.reduce((a, i) => a + i.cost * i.qty, 0)), void: false };
+  data.sales.push(sale); persist(); cart.length = 0; pos.disc = 0; pos.tender = ''; fillCart(); showReceipt(sale);
+}
+function showReceipt(s) {
+  const old = $('#rcpt'); if (old) old.remove();
+  const r = document.createElement('div'); r.id = 'rcpt';
+  r.innerHTML = `<div class="paper"><div style="text-align:center"><b>OLIVE AND OAK</b><br>Receipt #${String(s.no).padStart(5, '0')}<br>${esc(new Date(s.ts).toLocaleString('en-PH'))}<br>Cashier: ${esc(s.by)}${s.void ? '<br><b>VOIDED</b>' : ''}</div><hr>
+  ${s.items.map(i => `<div class="ln"><span>${i.qty} × ${esc(i.name)}</span><span>${money(i.qty * i.price)}</span></div>`).join('')}<hr>
+  <div class="ln"><span>Subtotal</span><span>${money(s.subtotal)}</span></div>${s.discount > 0 ? `<div class="ln"><span>Discount</span><span>-${money(s.discount)}</span></div>` : ''}
+  <div class="ln"><b>TOTAL</b><b>${money(s.total)}</b></div><div class="ln"><span>${esc(s.method)}</span><span>${money(s.tender)}</span></div>${s.method === 'Cash' ? `<div class="ln"><span>Change</span><span>${money(s.change)}</span></div>` : ''}
+  <p style="text-align:center">Thank you!</p><div class="row noprint" style="justify-content:center"><button class="btn" id="r-print">Print</button><button class="btn ghost" id="r-close">Close</button></div></div>`;
+  document.body.appendChild(r);
+  $('#r-print').onclick = () => window.print(); $('#r-close').onclick = () => r.remove();
+}
+
+/* ---------- Sales ---------- */
+const dayOf = ts => new Date(ts).toLocaleDateString('en-CA');
+let salesDay = dayOf(Date.now());
+function viewSales() {
+  const own = me && me.role === 'owner';
+  const all = data.sales.filter(s => dayOf(s.ts) === salesDay).sort((a, b) => b.ts - a.ts), ok = all.filter(s => !s.void);
+  const sum = f => ok.reduce((a, s) => a + f(s), 0), gross = sum(s => s.total), cogs = sum(s => s.cogs);
+  const byM = METHODS.map(m => m + ': ' + money(ok.filter(s => s.method === m).reduce((a, s) => a + s.total, 0))).join('  ·  ');
+  view.innerHTML = `<div class="head"><div><h1>Sales</h1><p class="muted">${esc(byM)}</p></div>
+    <div class="row"><input class="in" type="date" id="s-day" value="${salesDay}" style="width:auto" aria-label="Day">${own ? '<button class="btn ghost" data-sa="csv">Export all sales (CSV)</button>' : ''}</div></div>
+  <div class="grid tiles" style="margin-bottom:16px"><div class="tile"><small>Orders</small><b>${ok.length}</b></div><div class="tile"><small>Sales</small><b>${money(gross)}</b></div><div class="tile"><small>Discounts</small><b>${money(sum(s => s.discount))}</b></div>
+  ${own ? `<div class="tile"><small>Ingredient cost</small><b>${money(cogs)}</b></div><div class="tile"><small>Gross profit</small><b>${money(gross - cogs)}</b></div>` : ''}</div>
+  <div class="tablewrap"><table class="tbl"><thead><tr><th>#</th><th>Time</th><th>Items</th><th>Payment</th><th class="num">Total</th><th>Cashier</th><th></th></tr></thead><tbody>
+  ${all.length ? all.map(s => `<tr${s.void ? ' style="opacity:.5;text-decoration:line-through"' : ''}><td>${String(s.no).padStart(5, '0')}</td><td>${esc(new Date(s.ts).toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' }))}</td>
+    <td>${esc(s.items.map(i => i.qty + '× ' + i.name).join(', '))}</td><td>${esc(s.method)}</td><td class="num">${money(s.total)}</td><td>${esc(s.by)}</td>
+    <td class="act"><button class="btn ghost sm" data-sa="rcpt" data-k="${s.id}">Receipt</button>${own && !s.void ? ` <button class="btn danger sm" data-sa="void" data-k="${s.id}">Void</button>` : ''}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">No sales on this day.</td></tr>'}
+  </tbody></table></div>`;
+}
+view.addEventListener('change', e => { if (ui.view === 'sales' && e.target.id === 's-day') { salesDay = e.target.value || salesDay; viewSales(); } });
+view.addEventListener('click', async e => {
+  if (ui.view !== 'sales') return; const b = e.target.closest('[data-sa]'); if (!b) return; const a = b.dataset.sa, s = data.sales.find(x => x.id === b.dataset.k);
+  if (a === 'rcpt' && s) showReceipt(s);
+  if (a === 'void' && s) { const c = await ask('Void this sale?', 'Receipt #' + String(s.no).padStart(5, '0') + ' will be excluded from the totals.', [['no', 'Cancel'], ['yes', 'Void']]); if (c === 'yes') { s.void = true; persist(); viewSales(); } }
+  if (a === 'csv') {
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = [['Receipt', 'Date time', 'Cashier', 'Items', 'Subtotal', 'Discount', 'Total', 'Payment', 'Ingredient cost', 'Status']];
+    data.sales.forEach(s => rows.push([s.no, new Date(s.ts).toLocaleString('en-PH'), s.by, s.items.map(i => i.qty + 'x ' + i.name).join('; '), s.subtotal, s.discount, s.total, s.method, s.cogs, s.void ? 'Void' : 'OK']));
+    download('olive-and-oak-sales.csv', rows.map(r => r.map(q).join(',')).join('\n'), 'text/csv'); toast('Sales exported.');
+  }
+});
+
+/* ---------- boot ---------- */
+loadCfg(); updatePill(); bootAuth();
+if (gh.cfg) { setState('syncing'); initialSync(); } else setState('local');
+window.__oo = { get data() { return data; }, sampleData };   // handy for debugging in the console
+})();
+
+</script>
+</body>
+</html>
