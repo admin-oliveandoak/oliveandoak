@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<link rel="icon" href="logo.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Olive and Oak Costing</title>
@@ -28,6 +29,7 @@ p{margin:.4em 0}
 .brand b{font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:600;display:block;line-height:1.1}
 .brand small{opacity:.8;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
 .leaf{width:22px;height:22px;border-radius:2px 14px 2px 14px;background:#cdd9b5;display:inline-block}
+.logo{height:30px;width:auto;display:block}
 nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
 nav button{background:none;border:0;color:#e8eedb;padding:7px 12px;border-radius:8px;font:inherit;cursor:pointer}
 nav button:hover{background:rgba(255,255,255,.12)}
@@ -135,7 +137,7 @@ code{background:var(--cream);padding:1px 5px;border-radius:4px;font-size:12.5px}
 <body>
 <header class="top">
   <div class="top-in">
-    <div class="brand"><span class="leaf" aria-hidden="true"></span><div><b>Olive and Oak</b><small>Costing and pricing</small></div></div>
+    <div class="brand"><img class="logo" src="logo.png" alt="Olive and Oak logo"><div></span><div><b>Olive and Oak</b><small>Costing and pricing</small></div></div>
     <nav id="nav" aria-label="Sections">
       <button data-view="dashboard">Dashboard</button>
       <button data-view="menu">Menu</button>
@@ -858,7 +860,7 @@ function showLogin() {
   $('#who').textContent = '';
   L.style.display = 'flex';
   L.innerHTML = `<form class="lcard" id="lform" autocomplete="off">
-    <div class="row" style="gap:8px"><span class="leaf" style="background:var(--olive)"></span><h2>Olive and Oak</h2></div>
+    <div class="row" style="gap:8px"><img class="logo" src="logo.png" alt=""><h2>Olive and Oak</h2></div>
     <h3>${first ? 'Create the owner account' : 'Log in'}</h3>
     <p class="muted small">${first ? 'First time on this device. Choose the name and password you will use as the owner.' : 'Enter your name and password to continue.'}</p>
     <div><label class="f" for="l-name">Name</label><input class="in" id="l-name" required></div>
